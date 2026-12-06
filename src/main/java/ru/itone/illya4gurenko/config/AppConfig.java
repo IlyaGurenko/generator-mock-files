@@ -166,7 +166,7 @@ public class AppConfig {
     }
 
     public String getDispatcherUsername() {
-        return getProperty("generator.dispatcher.username", "generate_files");
+        return getProperty("generator.dispatcher.username", "generate-files");
     }
 
     public String getDispatcherPassword() {

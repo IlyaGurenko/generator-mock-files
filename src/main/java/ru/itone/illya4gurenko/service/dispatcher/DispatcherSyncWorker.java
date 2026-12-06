@@ -19,7 +19,7 @@ import java.util.UUID;
 public class DispatcherSyncWorker extends Base {
 
     private static final DispatcherSyncWorker INSTANCE = new DispatcherSyncWorker();
-    private static final String SOURCE_SYSTEM = "generate_files";
+    private static final String SOURCE_SYSTEM = "generate-files";
     private static final long CHECK_POLL_DELAY_MS = 500L;
     private static final long CHECK_TIMEOUT_MS = 60_000L;
 
@@ -61,8 +61,8 @@ public class DispatcherSyncWorker extends Base {
     private void runLoop() {
         while (running) {
             try {
-                boolean processed = processNextBatch();
-                if (!processed) {
+                boolean shouldSleep = !processNextBatch();
+                if (shouldSleep) {
                     Thread.sleep(config.getDispatcherPollIntervalMs());
                 }
             } catch (InterruptedException e) {
@@ -127,7 +127,7 @@ public class DispatcherSyncWorker extends Base {
                         batchUuid, statusCode, respBody);
                 dao.updateTransactionDispatcher(batchUuid, "ERROR", respBody, statusCode);
                 dao.releaseBatchAccounts(batchUuid);
-                return true;
+                return false;
             }
 
             DispatcherRegisterResponseDto parsedReg = objectMapper.readValue(
@@ -136,24 +136,24 @@ public class DispatcherSyncWorker extends Base {
                 warn("Unexpected status from /register-account for batchUuid={}: {}", batchUuid, respBody);
                 dao.updateTransactionDispatcher(batchUuid, "ERROR", respBody, statusCode);
                 dao.releaseBatchAccounts(batchUuid);
-                return true;
+                return false;
             }
 
-            pollCheckRegister(dao, client, batchUuid);
+            return pollCheckRegister(dao, client, batchUuid);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             dao.updateTransactionDispatcher(batchUuid, "ERROR", "Interrupted", null);
             dao.releaseBatchAccounts(batchUuid);
+            return false;
         } catch (Exception e) {
             error("Error communicating with app-dispatcher for batchUuid={}", batchUuid, e);
             dao.updateTransactionDispatcher(batchUuid, "ERROR", e.getMessage(), null);
             dao.releaseBatchAccounts(batchUuid);
+            return false;
         }
-
-        return true;
     }
 
-    private void pollCheckRegister(AccountDispatcherDao dao, DispatcherClient client, UUID batchUuid)
+    private boolean pollCheckRegister(AccountDispatcherDao dao, DispatcherClient client, UUID batchUuid)
             throws Exception {
         long deadline = System.currentTimeMillis() + CHECK_TIMEOUT_MS;
 
@@ -168,7 +168,7 @@ public class DispatcherSyncWorker extends Base {
                 warn("GET /check-register/{} returned HTTP {}, body={}", batchUuid, statusCode, body);
                 dao.updateTransactionDispatcher(batchUuid, "ERROR", body, statusCode);
                 dao.releaseBatchAccounts(batchUuid);
-                return;
+                return false;
             }
 
             DispatcherCheckResponseDto checkDto = objectMapper.readValue(body, DispatcherCheckResponseDto.class);
@@ -178,19 +178,20 @@ public class DispatcherSyncWorker extends Base {
                 dao.markAccountsRegistered(batchUuid);
                 dao.updateTransactionDispatcher(batchUuid, "SUCCESS", body, statusCode);
                 info("Batch {} successfully registered in app-dispatcher", batchUuid);
-                return;
+                return true;
             }
 
             if ("FAILED".equalsIgnoreCase(batchStatus)) {
                 warn("Batch {} failed in app-dispatcher: {}", batchUuid, checkDto.errorMessage());
                 dao.updateTransactionDispatcher(batchUuid, "ERROR", body, statusCode);
                 dao.releaseBatchAccounts(batchUuid);
-                return;
+                return false;
             }
         }
 
         warn("Timed out waiting for app-dispatcher batchUuid={}", batchUuid);
         dao.updateTransactionDispatcher(batchUuid, "ERROR", "Timeout waiting for COMPLETED", 504);
         dao.releaseBatchAccounts(batchUuid);
+        return false;
     }
 }

@@ -59,8 +59,6 @@ public class PostgresDataSourceManager extends Base {
 
             Database database = DatabaseFactory.getInstance()
                     .findCorrectDatabaseImplementation(new JdbcConnection(conn));
-            database.setDefaultSchemaName("ACC_GEN_FILES");
-            database.setLiquibaseSchemaName("ACC_GEN_FILES");
             database.setDatabaseChangeLogTableName("databasechangelog_generator");
             database.setDatabaseChangeLogLockTableName("databasechangeloglock_generator");
 
