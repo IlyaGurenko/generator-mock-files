@@ -140,4 +140,53 @@ public class AppConfig {
     public String getDbEndpointPost() {
         return getProperty("generator.db.endpoint.post", "/api/db/populate");
     }
+
+    public String getPgUrl() {
+        return getProperty("generator.pg.url", "jdbc:postgresql://localhost:5432/itone_db");
+    }
+
+    public String getPgUser() {
+        return getProperty("generator.pg.user", "itone_user");
+    }
+
+    public String getPgPassword() {
+        return getProperty("generator.pg.password", "root");
+    }
+
+    public int getPgPoolMaxSize() {
+        return Integer.parseInt(getProperty("generator.pg.pool.max-size", "10"));
+    }
+
+    public int getPgPoolMinIdle() {
+        return Integer.parseInt(getProperty("generator.pg.pool.min-idle", "2"));
+    }
+
+    public String getDispatcherUrl() {
+        return getProperty("generator.dispatcher.url", "http://localhost:8085");
+    }
+
+    public String getDispatcherUsername() {
+        return getProperty("generator.dispatcher.username", "generate_files");
+    }
+
+    public String getDispatcherPassword() {
+        return getProperty("generator.dispatcher.password", "12345678");
+    }
+
+    public String getDispatcherTargetJdbcUrl() {
+        return getProperty("generator.dispatcher.target.jdbc-url", "jdbc:postgresql://postgres:5432/itone_db");
+    }
+
+    public String getDispatcherTargetType() {
+        return getProperty("generator.dispatcher.target.type", "POSTGRESQL");
+    }
+
+    public int getDispatcherBatchSize() {
+        return Integer.parseInt(getProperty("generator.dispatcher.batch-size", "500"));
+    }
+
+    public long getDispatcherPollIntervalMs() {
+        return Long.parseLong(getProperty("generator.dispatcher.poll-interval-ms", "3000"));
+    }
+
 }

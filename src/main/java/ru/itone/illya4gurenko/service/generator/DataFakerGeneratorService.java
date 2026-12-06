@@ -1,4 +1,4 @@
-package ru.itone.illya4gurenko.service;
+package ru.itone.illya4gurenko.service.generator;
 
 import net.datafaker.Faker;
 import net.datafaker.providers.base.Finance;

@@ -2,6 +2,7 @@ package ru.itone.illya4gurenko.service;
 
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.*;
+import ru.itone.illya4gurenko.service.sender.ChunkedFileSenderService;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;

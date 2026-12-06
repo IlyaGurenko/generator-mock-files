@@ -1,4 +1,4 @@
-package ru.itone.illya4gurenko.service;
+package ru.itone.illya4gurenko.service.generator;
 
 import ru.itone.illya4gurenko.exception.VisitorTypeException;
 

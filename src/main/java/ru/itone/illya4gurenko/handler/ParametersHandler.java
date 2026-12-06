@@ -7,8 +7,8 @@ import com.sun.net.httpserver.HttpHandler;
 import ru.itone.illya4gurenko.config.Base;
 import ru.itone.illya4gurenko.dto.ParametersRequestDto;
 import ru.itone.illya4gurenko.exception.VisitorTypeException;
-import ru.itone.illya4gurenko.service.GenerateEnrollVisitor;
-import ru.itone.illya4gurenko.service.Visitor;
+import ru.itone.illya4gurenko.service.generator.GenerateEnrollVisitor;
+import ru.itone.illya4gurenko.service.generator.Visitor;
 
 import java.io.IOException;
 import java.io.InputStream;

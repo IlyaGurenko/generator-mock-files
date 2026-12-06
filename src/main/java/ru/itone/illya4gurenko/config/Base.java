@@ -8,7 +8,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ru.itone.illya4gurenko.security.AESCryptoService;
 import ru.itone.illya4gurenko.security.AuthService;
-import ru.itone.illya4gurenko.service.*;
+import ru.itone.illya4gurenko.service.db.AccountDispatcherDao;
+import ru.itone.illya4gurenko.service.db.DatabaseService;
+import ru.itone.illya4gurenko.service.generator.DataFakerGeneratorService;
+import ru.itone.illya4gurenko.service.generator.DataGenerator;
+import ru.itone.illya4gurenko.service.generator.GenerateEnrollVisitor;
+import ru.itone.illya4gurenko.service.generator.Visitor;
+import ru.itone.illya4gurenko.service.sender.ApacheMultipartSenderService;
+import ru.itone.illya4gurenko.service.sender.ChunkedFileSenderService;
+import ru.itone.illya4gurenko.service.sender.StreamGrpcSenderService;
 
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -93,6 +101,9 @@ public abstract class Base {
     }
     public static DatabaseService getDatabaseService() {
         return DatabaseService.getInstance();
+    }
+    public static AccountDispatcherDao getAccountDispatcherDao() {
+        return AccountDispatcherDao.getInstance();
     }
 
     // обертки для логирования

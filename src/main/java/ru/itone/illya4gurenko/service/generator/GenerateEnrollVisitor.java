@@ -1,8 +1,9 @@
-package ru.itone.illya4gurenko.service;
+package ru.itone.illya4gurenko.service.generator;
 
 import ru.itone.illya4gurenko.config.Base;
 import ru.itone.illya4gurenko.dto.ParametersRequestDto;
 import ru.itone.illya4gurenko.exception.VisitorTypeException;
+import ru.itone.illya4gurenko.service.sender.FileSender;
 import ru.itone.illya4gurenko.struct_file.Footer;
 import ru.itone.illya4gurenko.struct_file.Header;
 import ru.itone.illya4gurenko.struct_file.TitleFile;
@@ -14,6 +15,8 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -36,6 +39,7 @@ public class GenerateEnrollVisitor extends Base implements Visitor {
     private static final int EMPTY_FILE = 5;
     private static final int BLANK_FILE = 6;
     private static final int TOTAL_CORRUPTION_TYPES = 7;
+    private static final int ACCOUNT_BATCH_SIZE = 1000;
 
     private final Path outputDir;
     private final Charset defaultCharset;
@@ -104,9 +108,27 @@ public class GenerateEnrollVisitor extends Base implements Visitor {
             writer.write(header.toString());
             writer.newLine();
 
+            List<String> accountBuffer = new ArrayList<>(ACCOUNT_BATCH_SIZE);
             for (int j = 0; j < countRecords; j++) {
-                writer.write(getDataGenerator().generateData());
+                String line = getDataGenerator().generateData();
+                writer.write(line);
                 writer.newLine();
+
+                if (line.length() >= 130) {
+                    String account = line.substring(100, 130).trim();
+                    if (!account.isEmpty()) {
+                        accountBuffer.add(account);
+                        if (accountBuffer.size() >= ACCOUNT_BATCH_SIZE) {
+                            getAccountDispatcherDao().insertTempAccounts(accountBuffer);
+                            accountBuffer.clear();
+                        }
+                    }
+                }
+            }
+
+            if (!accountBuffer.isEmpty()) {
+                getAccountDispatcherDao().insertTempAccounts(accountBuffer);
+                accountBuffer.clear();
             }
 
             Footer footer = new Footer(countRecords);
@@ -118,6 +140,7 @@ public class GenerateEnrollVisitor extends Base implements Visitor {
             throw new IOException("error generating file", e);
         }
 
+        getAccountDispatcherDao().flushTempToGenerateAccount();
         sendFileIfEnabled(path);
     }
 

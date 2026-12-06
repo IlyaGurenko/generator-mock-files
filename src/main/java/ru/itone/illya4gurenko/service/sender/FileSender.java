@@ -1,4 +1,4 @@
-package ru.itone.illya4gurenko.service;
+package ru.itone.illya4gurenko.service.sender;
 
 import java.io.IOException;
 import java.nio.file.Path;

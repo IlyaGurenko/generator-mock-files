@@ -4,6 +4,7 @@ import io.grpc.Server;
 import io.grpc.ServerBuilder;
 import io.grpc.stub.StreamObserver;
 import org.junit.jupiter.api.*;
+import ru.itone.illya4gurenko.service.sender.StreamGrpcSenderService;
 import ru.itone.illya4gurenko.grpc.FileChunk;
 import ru.itone.illya4gurenko.grpc.FileUploadServiceGrpc;
 import ru.itone.illya4gurenko.grpc.UploadStatus;

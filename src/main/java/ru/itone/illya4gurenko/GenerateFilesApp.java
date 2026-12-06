@@ -5,6 +5,8 @@ import com.sun.net.httpserver.HttpServer;
 import ru.itone.illya4gurenko.config.Base;
 import ru.itone.illya4gurenko.handler.DbPopulateHandler;
 import ru.itone.illya4gurenko.handler.ParametersHandler;
+import ru.itone.illya4gurenko.service.db.PostgresDataSourceManager;
+import ru.itone.illya4gurenko.service.dispatcher.DispatcherSyncWorker;
 
 import java.net.InetSocketAddress;
 
@@ -32,6 +34,14 @@ public class GenerateFilesApp extends Base {
             server.createContext(endpoint, new ParametersHandler());
             server.createContext(dbEndpoint, new DbPopulateHandler());
             server.setExecutor(null);
+
+            PostgresDataSourceManager.getInstance().init();
+            DispatcherSyncWorker.getInstance().start();
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                DispatcherSyncWorker.getInstance().stop();
+                PostgresDataSourceManager.getInstance().close();
+            }));
+
             server.start();
 
             info("server started on port {} with endpoint: {}", port, endpoint);
